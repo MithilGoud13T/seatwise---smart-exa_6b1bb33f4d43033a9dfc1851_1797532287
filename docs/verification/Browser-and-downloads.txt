@@ -1,0 +1,41 @@
+Browser run on fictional data. Times in seconds from the start of recording.
+The two 409 responses are the intentional clash and invalid swap.
+0.0 SeatWise   /   Examination seating and hall allocation
+2.54 Public lookup only shows published seats. Try roll number 23CSE001.
+5.77 Super Admin   /   Sign in to manage campus records and accounts.
+10.52 The dashboard brings together exams, hall capacity and draft plans.
+12.37 Search by name, roll number or department to check a student record.
+16.48 Register a subject with its exam code.
+19.61 Campus setup   /   Start with a building, then add a floor.
+22.3 Room W-101 has 6 rows and 8 columns, giving it 48 seats.
+27.12 Only the Super Admin can register officers or link student accounts.
+29.27 Officer   /   The officer manages exams and seating without account controls.
+35.32 Schedule Data Structures for 96 students across two halls.
+browser Failed to load resource: the server responded with a status of 409 (Conflict)
+37.99 A student overlap with Operating Systems blocks this time slot.
+41.24 Move the exam to a free date and save the roster.
+44.91 Generate a draft. Adjacent seats in a row or column must differ by department.
+48.47 Filter by department, then search for a student across both halls.
+53.64 Test the swap rule. A1 and A6 would create adjacent students from one branch.
+browser Failed to load resource: the server responded with a status of 409 (Conflict)
+58.25 A1 and A5 form a valid swap. The server checks the entire updated plan.
+62.53 Review the final roster before publishing. Publication locks every seat.
+67.83 Download a staff seating chart as a PDF, CSV or Excel workbook.
+72.86 Reports show seat usage. The audit log records who changed the plan.
+75.99 Student   /   Sign in to see personal exam times, halls and seats.
+82.46 Save the timetable as a CSV. Pending exams have no seat number.
+85.31 Download a personal hall ticket with published assignments only.
+87.62 Check 23CSE001 again. The new published seat is W-101, A5.
+WALKTHROUGH PASSED
+
+Independent blocked seat scenario
+Out-of-range A4 refused
+Studio 3 has 2 usable seats. A1 and A3 allocated to CSE. A2 blocked and disabled.
+Mobile planner has no document-level horizontal overflow
+Errors: []
+
+Downloaded file comparisons
+Staff CSV and workbook match, including 96 unique rolls in 96 distinct seats.
+All 164 horizontal and vertical neighbour pairs have different departments.
+Data Structures at W-101 / A5 for 23CSE001 matches the PDF chart, ticket, timetable, CSV and XLSX.
+The timetable has five exams. The ticket excludes all three pending entries.

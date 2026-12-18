@@ -1,0 +1,1097 @@
+{
+  "info": {
+    "name": "SeatWise local demo checks",
+    "description": "Run in order against a fresh local demonstration. Uses the Postman cookie jar. The collection allocates, swaps and publishes the seeded Database Management Systems exam. Restart the local demo before rerunning.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:4000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Require a disposable demo",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/session",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "session"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();if(data.demo!==true){pm.execution.setNextRequest(null);}pm.expect(data.demo).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public seat lookup",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/lookup",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "lookup"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roll\": \"23CSE001\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data[0].seat).to.eql(\"A1\");pm.expect(data[0]).not.to.have.property(\"roll\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Anonymous access denied",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/students",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "students"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\",function(){pm.response.to.have.status(401);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in as officer",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/auth/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"officer@seatwise.test\",\n  \"password\": \"SeatWise!26\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.role).to.eql(\"officer\");pm.expect(data).not.to.have.property(\"passwordHash\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Officer cannot register accounts",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/auth/register",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\",function(){pm.response.to.have.status(403);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Select published exam",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/exams",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();const exam=data.find(e=>e.status===\"Published\");pm.expect(exam.revision).to.eql(2);pm.collectionVariables.set(\"examId\",exam._id);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read seat grid",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/exams/{{examId}}/plan",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams",
+            "{{examId}}",
+            "plan"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.seats.length).to.eql(60);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject published edit",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/exams/{{examId}}/discard",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams",
+            "{{examId}}",
+            "discard"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 2\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\",function(){pm.response.to.have.status(409);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.error).to.include(\"locked\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Department totals",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/reports",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "reports"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.departments.length).to.eql(4);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Check the demo roster and derive request bodies",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/exams",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();",
+              "const published=data.find(x=>x.status==='Published');",
+              "const full=data.find(x=>x.studentIds.length===96);",
+              "const scheduled=data.find(x=>x.status==='Scheduled' && x.studentIds.length===24);",
+              "pm.expect(data.length).to.eql(4);",
+              "const {subjectId,start,end,hallIds,studentIds}=published;",
+              "pm.collectionVariables.set('conflict',JSON.stringify({subjectId,start,end,hallIds,studentIds}));",
+              "const later = d=>new Date(Date.parse(d)+14*86400000).toISOString();",
+              "pm.collectionVariables.set('overflow',JSON.stringify({subjectId,start:later(start),end:later(end),hallIds:hallIds.slice(0,1),studentIds:full.studentIds}));",
+              "pm.collectionVariables.set('scheduled',scheduled._id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Check student departments",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/students",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "students"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.collectionVariables.set(\"departments\",JSON.stringify(Object.fromEntries(data.map(s=>[s._id,s.department]))));pm.expect(data.length).to.eql(96);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject Timetable clash",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/exams",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{conflict}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\",function(){pm.response.to.have.status(409);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.error).to.include(\"Timetable clash\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject Insufficient capacity",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/exams",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{overflow}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\",function(){pm.response.to.have.status(409);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.error).to.include(\"Insufficient capacity\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Allocate scheduled database exam",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/exams/{{scheduled}}/allocate",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams",
+            "{{scheduled}}",
+            "allocate"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 0\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.status).to.eql(\"Draft\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Check both directions of adjacency",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/exams/{{scheduled}}/plan",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams",
+            "{{scheduled}}",
+            "plan"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();",
+              "const depts=JSON.parse(pm.collectionVariables.get(\"departments\"));",
+              "const cells=new Map(), ids=new Set();",
+              "for(const s of data.seats){",
+              " if (!s.studentId) continue;",
+              " const key=(r,c)=>s.hallId+'/'+r+'/'+c;",
+              " const dept=depts[s.studentId];",
+              " pm.expect(dept).to.be.a(\"string\");",
+              " pm.expect(s.blocked).to.eql(false);",
+              " pm.expect(cells.get(key(s.row-1,s.col))).not.to.eql(dept);",
+              " pm.expect(cells.get(key(s.row,s.col-1))).not.to.eql(dept);",
+              " pm.expect(ids.has(s.studentId)).to.eql(false);",
+              " cells.set(key(s.row,s.col),dept); ids.add(s.studentId);",
+              "}",
+              "pm.expect(ids.size).to.eql(24);",
+              "pm.collectionVariables.set(\"moved\",data.seats[4].studentId);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject A1 and A6",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/exams/{{scheduled}}/swap",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams",
+            "{{scheduled}}",
+            "swap"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 1,\n  \"first\": 0,\n  \"second\": 5\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\",function(){pm.response.to.have.status(409);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.error).to.include(\"conflict\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accept A1 and A5",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/exams/{{scheduled}}/swap",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams",
+            "{{scheduled}}",
+            "swap"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 1,\n  \"first\": 0,\n  \"second\": 4\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.revision).to.eql(2);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm the new occupant at A1",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/exams/{{scheduled}}/plan",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams",
+            "{{scheduled}}",
+            "plan"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.seats[0].studentId).to.eql(pm.collectionVariables.get(\"moved\"));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject stale publication",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/exams/{{scheduled}}/publish",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams",
+            "{{scheduled}}",
+            "publish"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\",function(){pm.response.to.have.status(409);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.error).to.include(\"changed\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Publish current revision",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/exams/{{scheduled}}/publish",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams",
+            "{{scheduled}}",
+            "publish"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 2\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.status).to.eql(\"Published\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cannot discard after publication",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/exams/{{scheduled}}/discard",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams",
+            "{{scheduled}}",
+            "discard"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 3\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\",function(){pm.response.to.have.status(409);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.error).to.include(\"locked\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Download staff chart in pdf",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/exams/{{scheduled}}/export/pdf",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams",
+            "{{scheduled}}",
+            "export",
+            "pdf"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Attachment type\",()=>{pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"pdf\");pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Download staff chart in xlsx",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/exams/{{scheduled}}/export/xlsx",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams",
+            "{{scheduled}}",
+            "export",
+            "xlsx"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Attachment type\",()=>{pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"spreadsheet\");pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Download staff chart in csv",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/exams/{{scheduled}}/export/csv",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams",
+            "{{scheduled}}",
+            "export",
+            "csv"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Attachment type\",()=>{pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"csv\");pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign out officer",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/auth/logout",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "auth",
+            "logout"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in as student",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/auth/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"student@seatwise.test\",\n  \"password\": \"SeatWise!26\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.role).to.eql(\"student\");pm.expect(data).not.to.have.property(\"passwordHash\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Student cannot list exams",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/exams",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "exams"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\",function(){pm.response.to.have.status(403);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read personal timetable",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/student/timetable",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "student",
+            "timetable"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.entries.length).to.eql(4);pm.expect(data.entries[1]).not.to.have.property(\"seat\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Download hall ticket",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/student/ticket.pdf",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "student",
+            "ticket.pdf"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Attachment type\",()=>{pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"pdf\");pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Download timetable",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/student/timetable.csv",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "student",
+            "timetable.csv"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Attachment type\",()=>{pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"csv\");pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm published seat in public view",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/lookup",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "lookup"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roll\": \"23CSE001\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Response data\",function(){const data=pm.response.json();pm.expect(data.length).to.eql(2);pm.expect(data[1].seat).to.eql(\"A5\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign out student",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/auth/logout",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "auth",
+            "logout"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

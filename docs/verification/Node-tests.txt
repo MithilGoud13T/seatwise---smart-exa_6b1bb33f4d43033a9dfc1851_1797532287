@@ -1,0 +1,33 @@
+
+> seatwise@1.1.0 test
+> node --test tests/*.test.js
+
+✔ odd-sized halls can each seat one extra member of a larger department (10.996511ms)
+✔ a single department leaves gaps, even across halls (0.435466ms)
+✔ capacity and department limitations are distinct (0.760495ms)
+✔ duplicates, missing students, non-roster assignments and bad coordinates are rejected (1.213737ms)
+✔ check both dimensions and allow diagonals (1.428811ms)
+✔ a blocked desk keeps its coordinates and cannot hold an assignment (0.561595ms)
+✔ compare the department limit with exhaustive search for every nonempty 3 by 3 layout (20.549088ms)
+✔ deny anonymous and wrong-role actions, enforce JSON and origin (2468.883367ms)
+✔ published results omit identities, drafts hidden, tickets are PDFs (82.01057ms)
+✔ cannot edit published plan or bypass dependencies (67.558357ms)
+✔ detect student and room clashes separately, allow exact boundary, reject insufficient capacity (103.925015ms)
+✔ generate a draft, block invalid swaps and stale edits, publish and lock (82.455669ms)
+✔ admin registers linked students. Revocation invalidates the session (703.715879ms)
+✔ staff exports and MongoDB aggregations (245.14872ms)
+✔ student downloads include pending exams and reject other roles (12.285292ms)
+✔ campus create, update and delete enforce parent references (106.345757ms)
+✔ a draft can be discarded, rescheduled, then deleted with a current revision (37.752409ms)
+✔ password change and logout invalidate existing sessions (1413.100791ms)
+✔ hall rules survive form validation, plans, swaps, reports and exports (100.984334ms)
+✔ published rows agree with each occupied plan slot, with no duplicates (16.484562ms)
+✔ academic records normalise unique codes and reject invalid semesters (41.353674ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6984.552418

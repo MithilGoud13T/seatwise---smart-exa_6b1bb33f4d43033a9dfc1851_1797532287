@@ -1,0 +1,178 @@
+newman
+
+SeatWise local demo checks
+
+→ Require a disposable demo
+  GET http://127.0.0.1:4000/api/session [200 OK, 941B, 26ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Public seat lookup
+  POST http://127.0.0.1:4000/api/lookup [200 OK, 1.18kB, 27ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Anonymous access denied
+  GET http://127.0.0.1:4000/api/students [401 Unauthorized, 953B, 4ms]
+  ✓  HTTP 401
+
+→ Sign in as officer
+  POST http://127.0.0.1:4000/api/auth/login [200 OK, 1.43kB, 348ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Officer cannot register accounts
+  POST http://127.0.0.1:4000/api/auth/register [403 Forbidden, 977B, 8ms]
+  ✓  HTTP 403
+
+→ Select published exam
+  GET http://127.0.0.1:4000/api/exams [200 OK, 11.23kB, 7ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Read seat grid
+  GET http://127.0.0.1:4000/api/exams/3f22a8a5-2053-4f00-ac21-5e01b9175ee1/plan [200 OK, 8.78kB, 13ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Reject published edit
+  POST http://127.0.0.1:4000/api/exams/3f22a8a5-2053-4f00-ac21-5e01b9175ee1/discard [409 Conflict, 961B, 13ms]
+  ✓  HTTP 409
+  ✓  Response data
+
+→ Department totals
+  GET http://127.0.0.1:4000/api/reports [200 OK, 1.19kB, 13ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Check the demo roster and derive request bodies
+  GET http://127.0.0.1:4000/api/exams [200 OK, 11.23kB, 8ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Check student departments
+  GET http://127.0.0.1:4000/api/students [200 OK, 19.63kB, 8ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Reject Timetable clash
+  POST http://127.0.0.1:4000/api/exams [409 Conflict, 1.05kB, 18ms]
+  ✓  HTTP 409
+  ✓  Response data
+
+→ Reject Insufficient capacity
+  POST http://127.0.0.1:4000/api/exams [409 Conflict, 990B, 17ms]
+  ✓  HTTP 409
+  ✓  Response data
+
+→ Allocate scheduled database exam
+  POST http://127.0.0.1:4000/api/exams/770ec59a-0210-4669-a3fc-4af003d20730/allocate [200 OK, 947B, 26ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Check both directions of adjacency
+  GET http://127.0.0.1:4000/api/exams/770ec59a-0210-4669-a3fc-4af003d20730/plan [200 OK, 4.89kB, 10ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Reject A1 and A6
+  POST http://127.0.0.1:4000/api/exams/770ec59a-0210-4669-a3fc-4af003d20730/swap [409 Conflict, 985B, 14ms]
+  ✓  HTTP 409
+  ✓  Response data
+
+→ Accept A1 and A5
+  POST http://127.0.0.1:4000/api/exams/770ec59a-0210-4669-a3fc-4af003d20730/swap [200 OK, 947B, 28ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Confirm the new occupant at A1
+  GET http://127.0.0.1:4000/api/exams/770ec59a-0210-4669-a3fc-4af003d20730/plan [200 OK, 4.89kB, 10ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Reject stale publication
+  POST http://127.0.0.1:4000/api/exams/770ec59a-0210-4669-a3fc-4af003d20730/publish [409 Conflict, 988B, 9ms]
+  ✓  HTTP 409
+  ✓  Response data
+
+→ Publish current revision
+  POST http://127.0.0.1:4000/api/exams/770ec59a-0210-4669-a3fc-4af003d20730/publish [200 OK, 951B, 27ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Cannot discard after publication
+  POST http://127.0.0.1:4000/api/exams/770ec59a-0210-4669-a3fc-4af003d20730/discard [409 Conflict, 961B, 12ms]
+  ✓  HTTP 409
+  ✓  Response data
+
+→ Download staff chart in pdf
+  GET http://127.0.0.1:4000/api/exams/770ec59a-0210-4669-a3fc-4af003d20730/export/pdf [200 OK, 4.73kB, 62ms]
+  ✓  HTTP 200
+  ✓  Attachment type
+
+→ Download staff chart in xlsx
+  GET http://127.0.0.1:4000/api/exams/770ec59a-0210-4669-a3fc-4af003d20730/export/xlsx [200 OK, 9.09kB, 122ms]
+  ✓  HTTP 200
+  ✓  Attachment type
+
+→ Download staff chart in csv
+  GET http://127.0.0.1:4000/api/exams/770ec59a-0210-4669-a3fc-4af003d20730/export/csv [200 OK, 4.39kB, 79ms]
+  ✓  HTTP 200
+  ✓  Attachment type
+
+→ Sign out officer
+  POST http://127.0.0.1:4000/api/auth/logout [200 OK, 1.02kB, 20ms]
+  ✓  HTTP 200
+
+→ Sign in as student
+  POST http://127.0.0.1:4000/api/auth/login [200 OK, 1.49kB, 522ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Student cannot list exams
+  GET http://127.0.0.1:4000/api/exams [403 Forbidden, 977B, 7ms]
+  ✓  HTTP 403
+
+→ Read personal timetable
+  GET http://127.0.0.1:4000/api/student/timetable [200 OK, 1.76kB, 13ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Download hall ticket
+  GET http://127.0.0.1:4000/api/student/ticket.pdf [200 OK, 3.15kB, 27ms]
+  ✓  HTTP 200
+  ✓  Attachment type
+
+→ Download timetable
+  GET http://127.0.0.1:4000/api/student/timetable.csv [200 OK, 1.35kB, 30ms]
+  ✓  HTTP 200
+  ✓  Attachment type
+
+→ Confirm published seat in public view
+  POST http://127.0.0.1:4000/api/lookup [200 OK, 1.38kB, 33ms]
+  ✓  HTTP 200
+  ✓  Response data
+
+→ Sign out student
+  POST http://127.0.0.1:4000/api/auth/logout [200 OK, 1.02kB, 6ms]
+  ✓  HTTP 200
+
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                32 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                32 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 0 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │                59 │                 0 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 2.1s                                        │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 75.72kB (approx)                           │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 48ms [min: 4ms, max: 522ms, s.d.: 104ms] │
+└─────────────────────────────────────────────────────────────────┘

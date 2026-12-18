@@ -1,0 +1,48 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "SeatWise - Run and preview",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/.vscode/start-demo.mjs",
+      "console": "internalConsole",
+      "outputCapture": "std",
+      "internalConsoleOptions": "openOnSessionStart",
+      "autoAttachChildProcesses": false,
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"],
+      "serverReadyAction": {
+        "pattern": "SeatWise demo ready at (http://127[.]0[.]0[.]1:4000)",
+        "action": "startDebugging",
+        "name": "SeatWise - Integrated browser",
+        "killOnServerStop": true
+      }
+    },
+    {
+      "name": "SeatWise - Integrated browser",
+      "type": "editor-browser",
+      "request": "launch",
+      "url": "http://127.0.0.1:4000",
+      "webRoot": "${workspaceFolder}/client",
+      "presentation": { "hidden": true }
+    },
+    {
+      "name": "SeatWise - Run in default browser",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/.vscode/start-demo.mjs",
+      "console": "internalConsole",
+      "outputCapture": "std",
+      "internalConsoleOptions": "openOnSessionStart",
+      "autoAttachChildProcesses": false,
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"],
+      "serverReadyAction": {
+        "pattern": "SeatWise demo ready at (http://127[.]0[.]0[.]1:4000)",
+        "action": "openExternally",
+        "uriFormat": "%s"
+      }
+    }
+  ]
+}
